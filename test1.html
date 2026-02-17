@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>AutoGenius AI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .page { display: none; }
+        .page.active { display: flex; flex-direction: column; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; }
+        .neo-shadow { box-shadow: 6px 6px 0px 0px rgba(15,23,42,1); }
+        body { background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="font-sans text-slate-900">
+
+    <div class="max-w-[450px] mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative overflow-hidden">
+        
+        <header class="p-5 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-50 pt-12">
+            <h1 class="text-2xl font-black text-blue-600 italic tracking-tighter">AutoGenius</h1>
+            <button onclick="toggleProMode()" id="mode-toggle" class="bg-slate-900 text-white text-[10px] font-bold px-4 py-2 rounded-full uppercase">Pro View</button>
+        </header>
+
+        <section id="home" class="page active p-6 space-y-6 flex-grow">
+            <div class="bg-[#0f172a] rounded-[2.5rem] p-8 text-white">
+                <h2 class="text-3xl font-black mb-2">Multimodal Scan</h2>
+                <p class="text-slate-400 text-sm mb-8 leading-relaxed">The only AI that listens, looks, and reads your car's brain.</p>
+                <button onclick="navigate('diag-hub')" class="bg-[#2563eb] w-full py-5 rounded-2xl font-black text-lg shadow-lg uppercase tracking-tight active:scale-95 transition-transform">
+                    START 99% ACCURACY SCAN
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-5 bg-blue-50 rounded-[2rem] border border-blue-100">
+                    <i class="fa-solid fa-microphone text-blue-600 text-xl mb-3"></i>
+                    <h3 class="font-bold text-sm text-blue-900 leading-tight">Acoustic Check</h3>
+                    <p class="text-[10px] text-slate-400 mt-1">Analyze engine sounds.</p>
+                </div>
+                <div class="p-5 bg-orange-50 rounded-[2rem] border border-orange-100">
+                    <i class="fa-solid fa-eye text-orange-600 text-xl mb-3"></i>
+                    <h3 class="font-bold text-sm text-orange-900 leading-tight">Visual Sweep</h3>
+                    <p class="text-[10px] text-slate-400 mt-1">Detect leaks via video.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="diag-hub" class="page p-6 space-y-6 flex-grow">
+            <h2 class="text-2xl font-black italic">Diagnostic Hub</h2>
+            <div class="flex border-b text-center text-[10px] font-black text-slate-400">
+                <button onclick="setMode('photo')" id="t-photo" class="flex-1 pb-3 tab-active uppercase">Photo</button>
+                <button onclick="setMode('voice')" id="t-voice" class="flex-1 pb-3 uppercase">Voice</button>
+                <button onclick="setMode('video')" id="t-video" class="flex-1 pb-3 uppercase">Video</button>
+                <button onclick="setMode('text')" id="t-text" class="flex-1 pb-3 uppercase">Text</button>
+            </div>
+            <div class="p-10 border-2 border-dashed border-slate-200 rounded-[2.5rem] bg-slate-50 text-center space-y-4">
+                <i id="mode-icon" class="fa-solid fa-camera text-4xl text-blue-600"></i>
+                <p id="mode-text" class="font-bold text-sm text-slate-600">Snap OBD Code</p>
+                <button class="bg-white border-2 border-slate-100 px-4 py-2 rounded-xl text-xs font-bold shadow-sm active:bg-slate-50">Choose File</button>
+                <p class="text-[9px] text-slate-300">No file chosen</p>
+            </div>
+            <button onclick="runFusion()" class="w-full bg-[#2563eb] text-white py-5 rounded-2xl font-black uppercase shadow-lg active:bg-blue-700">RUN AI FUSION ENGINE</button>
+            
+            <div id="ai-result" class="hidden bg-[#0f172a] p-6 rounded-[2.5rem] space-y-4 text-white animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-orange-400 uppercase text-xs">P0301 + Audio Match</h3>
+                    <span class="bg-[#2563eb] text-[9px] font-black px-3 py-1 rounded-md">99% CONFIDENT</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">The rhythmic clicking at 800 RPM matches the OCR code for Cylinder 1 Misfire. Diagnosis: Faulty Ignition Coil.</p>
+                <button onclick="navigate('booking')" class="w-full bg-white text-slate-900 py-4 rounded-2xl font-black text-sm uppercase">Secure Booking ($185)</button>
+                <button onclick="postToHub()" class="w-full border border-slate-700 text-slate-500 py-3 rounded-2xl font-bold text-[10px] uppercase tracking-widest active:text-white">Post Lead to Genius Hub</button>
+            </div>
+        </section>
+
+        <section id="booking" class="page p-6 space-y-6 flex-grow">
+            <div class="flex items-center gap-4"><button onclick="navigate('diag-hub')"><i class="fa-solid fa-arrow-left"></i></button><h2 class="text-xl font-black italic">Select Time Slot</h2></div>
+            <div class="bg-blue-50 border-2 border-blue-600 p-5 rounded-[2rem]">
+                <h4 class="font-black text-blue-900">Sydney Precision Autos</h4>
+                <p class="text-[10px] font-bold text-blue-500 uppercase">Available Tomorrow (Feb 24)</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3" id="slot-grid">
+                <button onclick="selectTime(this)" class="time-btn p-5 border-2 border-slate-100 rounded-[1.5rem] font-black text-sm hover:border-blue-600 transition-all">09:00 AM</button>
+                <button onclick="selectTime(this)" class="time-btn p-5 border-2 border-slate-100 rounded-[1.5rem] font-black text-sm hover:border-blue-600 transition-all">11:30 AM</button>
+                <button onclick="selectTime(this)" class="time-btn p-5 border-2 border-slate-100 rounded-[1.5rem] font-black text-sm hover:border-blue-600 transition-all">02:00 PM</button>
+                <button onclick="selectTime(this)" class="time-btn p-5 border-2 border-slate-100 rounded-[1.5rem] font-black text-sm hover:border-blue-600 transition-all">04:30 PM</button>
+            </div>
+            <button onclick="navigate('success')" id="confirm-booking" class="w-full bg-slate-900 text-white py-5 rounded-[2rem] font-black uppercase opacity-50 pointer-events-none transition-all">Confirm & Pay</button>
+        </section>
+
+        <section id="success" class="page p-10 text-center space-y-6 flex-grow">
+            <div class="h-20 w-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-check"></i></div>
+            <h2 class="text-2xl font-black italic">Booking Secured</h2>
+            <div class="p-8 bg-slate-50 rounded-[2.5rem] border-4 border-dashed border-slate-200">
+                <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Check-In Token</p>
+                <div class="text-4xl font-mono font-black tracking-widest">AG-9981</div>
+            </div>
+            <button onclick="location.reload()" class="w-full border-2 border-slate-900 py-5 rounded-[2.5rem] font-black uppercase">Finish</button>
+        </section>
+
+        <section id="chat" class="page flex-grow bg-slate-50">
+            <header class="p-5 bg-white border-b flex justify-between items-center pt-12">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-black">M</div>
+                    <div><h4 class="font-black text-sm">Mike (Lead Genius)</h4><p class="text-[9px] text-green-500 font-bold uppercase">Online</p></div>
+                </div>
+                <div class="flex gap-4 text-blue-600"><i class="fa-solid fa-phone"></i><i class="fa-solid fa-video"></i></div>
+            </header>
+            <div class="flex-grow p-6 space-y-4 overflow-y-auto" id="chat-box">
+                <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-xs font-medium max-w-[85%] leading-relaxed">
+                    Hey! I noticed your lead in the Hub regarding the P0301 code. I have an ignition coil in stock. Do you want to bring the Ford Ranger in at 2pm?
+                </div>
+            </div>
+            <footer class="p-4 bg-white border-t flex gap-2 safe-bottom">
+                <input type="text" id="chat-input" placeholder="Type message..." class="flex-grow bg-slate-100 rounded-xl px-4 text-xs outline-none">
+                <button onclick="sendMessage()" class="h-10 w-10 bg-blue-600 text-white rounded-xl active:bg-blue-800"><i class="fa-solid fa-paper-plane"></i></button>
+            </footer>
+        </section>
+
+        <section id="pro-view" class="page p-6 space-y-6 flex-grow">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-black italic">Workshop Lead Board</h2>
+                <span class="bg-green-100 text-green-700 text-[9px] font-black px-3 py-1 rounded-full uppercase">Online</span>
+            </div>
+            <div id="no-leads" class="text-center py-20 text-slate-300">
+                <p class="text-sm font-bold">Waiting for new leads...</p>
+            </div>
+            <div id="lead-card" class="hidden p-6 border-2 border-slate-900 rounded-[2.5rem] bg-white neo-shadow space-y-5 animate-slide-up">
+                <div class="flex justify-between items-start">
+                    <div><h4 class="text-xl font-black uppercase leading-none">2019 Ford Ranger</h4><p class="text-[10px] text-slate-400 font-bold italic mt-1">2.1km from you • Alexandria</p></div>
+                    <span class="text-blue-600 text-xl font-black">$180 Bid</span>
+                </div>
+                <div class="flex gap-3">
+                    <div class="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 border border-slate-100"><i class="fa-solid fa-image text-xs"></i></div>
+                    <div class="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center text-red-400 border border-slate-100"><i class="fa-solid fa-volume-high text-xs"></i></div>
+                    <div class="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center text-blue-400 border border-slate-100"><i class="fa-solid fa-video text-xs"></i></div>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-2xl text-[10px] text-blue-800 leading-relaxed font-bold border-l-4 border-blue-600">
+                    AI Diagnostic: P0301 (Misfire). Sound frequency 12Hz detected.
+                </div>
+                <button onclick="alert('Slot Released to Customer!')" class="w-full bg-[#0f172a] text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-widest active:bg-blue-600">
+                    ACCEPT JOB & RELEASE SLOT
+                </button>
+            </div>
+        </section>
+
+        <footer id="main-nav" class="p-4 border-t bg-white flex justify-around sticky bottom-0 z-50 safe-bottom">
+            <button onclick="navigate('home')" id="n-home" class="flex flex-col items-center text-blue-600 transition-colors"><i class="fa-solid fa-house"></i><span class="text-[8px] font-bold uppercase mt-1">Home</span></button>
+            <button onclick="navigate('diag-hub')" id="n-diag" class="flex flex-col items-center text-slate-300 transition-colors"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="text-[8px] font-bold uppercase mt-1">Diagnostic</span></button>
+            <button onclick="navigate('chat')" id="n-chat" class="flex flex-col items-center text-slate-300 transition-colors"><i class="fa-solid fa-comments"></i><span class="text-[8px] font-bold uppercase mt-1">Genius Chat</span></button>
+        </footer>
+
+    </div>
+
+    <script>
+        function navigate(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Toggle Navigation Visibility
+            const nav = document.getElementById('main-nav');
+            if(id === 'chat' || id === 'pro-view') nav.classList.add('hidden');
+            else nav.classList.remove('hidden');
+
+            // Icon Highlighting
+            document.querySelectorAll('footer button').forEach(b => b.classList.replace('text-blue-600', 'text-slate-300'));
+            const activeNav = document.getElementById('n-' + (id === 'diag-hub' ? 'diag' : id));
+            if(activeNav) activeNav.classList.replace('text-slate-300', 'text-blue-600');
+            window.scrollTo(0,0);
+        }
+
+        function setMode(mode) {
+            document.querySelectorAll('[id^="t-"]').forEach(t => t.classList.remove('tab-active'));
+            document.getElementById('t-' + mode).classList.add('tab-active');
+            const icon = document.getElementById('mode-icon');
+            const text = document.getElementById('mode-text');
+            if(mode === 'photo') { icon.className = "fa-solid fa-camera text-4xl text-blue-600"; text.innerText = "Snap OBD Code"; }
+            if(mode === 'voice') { icon.className = "fa-solid fa-microphone-lines text-4xl text-red-500"; text.innerText = "Record Engine Sound"; }
+            if(mode === 'video') { icon.className = "fa-solid fa-video text-4xl text-blue-400"; text.innerText = "Take Visual Sweep Video"; }
+            if(mode === 'text') { icon.className = "fa-solid fa-pen-to-square text-4xl text-slate-400"; text.innerText = "Describe Symptoms"; }
+        }
+
+        function runFusion() {
+            const btn = event.target;
+            btn.innerText = "Analyzing Fusion Data...";
+            setTimeout(() => {
+                document.getElementById('ai-result').classList.remove('hidden');
+                btn.innerText = "RUN AI FUSION ENGINE";
+                window.scrollTo(0, document.body.scrollHeight);
+            }, 1500);
+        }
+
+        function postToHub() {
+            localStorage.setItem('leadPosted', 'true');
+            alert("Success! Lead posted to Genius Hub. Mechanics in Alexandria can now bid.");
+        }
+
+        function toggleProMode() {
+            const btn = document.getElementById('mode-toggle');
+            if(btn.innerText === "PRO VIEW") {
+                navigate('pro-view');
+                btn.innerText = "USER VIEW";
+                btn.classList.replace('bg-slate-900', 'bg-blue-600');
+                if(localStorage.getItem('leadPosted') === 'true') {
+                    document.getElementById('no-leads').classList.add('hidden');
+                    document.getElementById('lead-card').classList.remove('hidden');
+                }
+            } else {
+                navigate('home');
+                btn.innerText = "PRO VIEW";
+                btn.classList.replace('bg-blue-600', 'bg-slate-900');
+            }
+        }
+
+        function selectTime(el) {
+            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('border-blue-600', 'bg-blue-100'));
+            el.classList.add('border-blue-600', 'bg-blue-100');
+            document.getElementById('confirm-booking').classList.remove('opacity-50', 'pointer-events-none');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            if(!input.value) return;
+            const box = document.getElementById('chat-box');
+            box.innerHTML += `<div class="bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-sm text-xs font-medium max-w-[85%] ml-auto animate-slide-up">${input.value}</div>`;
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
